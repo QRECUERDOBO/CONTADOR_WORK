@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contador</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f5f2ec;
+      --ink: #1a1814;
+      --muted: #9c9488;
+      --accent: #c8502a;
+      --border: #d8d2c8;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 3vw, 28px);
+      width: 100%;
+    }
+
+    .label {
+      font-size: clamp(9px, 1.5vw, 12px);
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .count {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(64px, 20vw, 190px);
+      line-height: 1;
+      color: var(--ink);
+      transition: transform 0.08s ease, opacity 0.08s ease;
+      user-select: none;
+    }
+
+    .count.bump {
+      transform: scale(1.06);
+      opacity: 0.8;
+    }
+
+    .divider {
+      width: clamp(24px, 8vw, 48px);
+      height: 1px;
+      background: var(--border);
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 3vw, 20px);
+    }
+
+    .btn-plus {
+      width: clamp(48px, 12vw, 70px);
+      height: clamp(48px, 12vw, 70px);
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      font-size: clamp(22px, 5vw, 32px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .btn-plus:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.07);
+    }
+
+    .btn-plus:active {
+      transform: scale(0.93);
+    }
+
+    .btn-reset {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(9px, 1.8vw, 11px);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: clamp(6px, 1.2vw, 9px) clamp(12px, 2.5vw, 20px);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, opacity 0.22s, transform 0.22s;
+
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-6px);
+    }
+
+    .btn-reset.visible {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(0);
+    }
+
+    .btn-reset:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-reset:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <span class="label">conteo</span>
+    <div class="count" id="count">0</div>
+    <div class="divider"></div>
+    <div class="btn-group">
+      <button class="btn-reset" id="btnReset">reiniciar</button>
+      <button class="btn-plus" id="btnPlus">+</button>
+    </div>
+  </div>
+
+  <script>
+    const countEl  = document.getElementById('count');
+    const btnPlus  = document.getElementById('btnPlus');
+    const btnReset = document.getElementById('btnReset');
+
+    let count = parseInt(localStorage.getItem('contador') ?? '0', 10);
+    render();
+
+    btnPlus.addEventListener('click', () => {
+      count++;
+      save();
+      render();
+      bump();
+    });
+
+    btnReset.addEventListener('click', () => {
+      count = 0;
+      save();
+      render();
+    });
+
+    function render() {
+      countEl.textContent = count;
+      btnReset.classList.toggle('visible', count > 0);
+    }
+
+    function save() {
+      localStorage.setItem('contador', count);
+    }
+
+    function bump() {
+      countEl.classList.remove('bump');
+      void countEl.offsetWidth;
+      countEl.classList.add('bump');
+      setTimeout(() => countEl.classList.remove('bump'), 150);
+    }
+  </script>
+</body>
+</html>
